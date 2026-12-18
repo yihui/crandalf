@@ -58,13 +58,16 @@ cloud_run = function(pkgs, tgz, batch_size) {
   # there returns a nonzero exit code (turned into a catchable error) instead of
   # killing the whole run at the very end after all packages were checked.
   summarize_job = function(job) {
+    log = file.path('revdep/cloud.noindex', job)
     res = revdepcheck::cloud_broken(job)
     if (length(res)) {
       revdepcheck::cloud_report(job)
       for (p in res) print(revdepcheck::cloud_details(job, revdep = p))
-      fs = list.files(file.path('revdep/cloud.noindex', job), full.names = TRUE)
+      fs = list.files(log, full.names = TRUE)
       # only keep results from broken packages
       unlink(fs[!basename(fs) %in% c(res, paste0(res, '.tar.gz'))], recursive = TRUE)
+    } else {
+      unlink(log, recursive = TRUE)
     }
     res
   }
